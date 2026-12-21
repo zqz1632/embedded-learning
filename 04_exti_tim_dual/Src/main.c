@@ -36,6 +36,11 @@ int main(void)
 	TIM2->CNT = 0;//写 0 清零计数器（CNT 为可读写寄存器，直接赋值即可）
 	TIM2->PSC = 159;//预分频 160：8MHz / 160 = 50kHz 计数频率
 	TIM2->ARR = 49999;//自动重装载 49999：计 50000 拍产生一次更新事件，50kHz / 50000 = 1Hz，即 1s 周期
+	(void)(SysTick->CSR & SysTick_CSR_COUNTFLAG);
+	SysTick->CVR = 0;//写值清零，值大小无所谓
+	SysTick->RVR = SYS_CLK_FREQ / 1000 -1;
+	SysTick->CSR |= SysTick_CSR_CLKSOURCE | SysTick_CSR_TICKINT | SysTick_CSR_ENABLE;//内核时钟。产生异常。使能。
+	*NVIC_IPR7 = 15 << 4;//TIM2 优先级 15（最低，15<<4=0xF0）：B 组生效态；A 组对照时注释此行，IPR 保持默认全 0。EXTI0 保持默认 0 级
 	*NVIC_ISER0 |= 1u<<6 | 1u<<28;//NVIC 使能 IRQ6(EXTI0) 和 IRQ28(TIM2)，两个中断同时放行
 	TIM2->CR1 |= TIM2_CR1_CEN;//CR1 位 0(CEN) 置 1：启动 TIM2 计数，时基开始跑
 	for(;;);//主循环空转，中断在后台累计计数

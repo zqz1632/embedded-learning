@@ -12,7 +12,6 @@
 
 extern volatile unsigned int g_EXTI_Count;//EXTI0 上升沿中断计数（ISR 置位、主循环消费）
 extern volatile unsigned int g_TIM_Count;//TIM2 更新中断计数（ISR 置位、主循环消费）
-
 /*------------------------------ SysTick 寄存器 ------------------------------*/
 
 /**
@@ -30,7 +29,7 @@ typedef struct
 #define SysTick_CSR_TICKINT (1u<<1)//异常请求使能位：1 = 计数到 0 时产生 SysTick 异常
 #define SysTick_CSR_ENABLE (1u<<0)//计数器使能位：1 = 启动 SysTick 计数
 #define SysTick ((SysTick_t *)0xE000E010)//SysTick 基地址，Cortex-M3 内核外设固定地址
-#define SYS_CLK_FREQ (8)//内核时钟频率 8MHz（HSI 直接作内核时钟，未经过 PLL 倍频）
+#define SYS_CLK_FREQ (8000000)//内核时钟频率 8MHz（HSI 直接作内核时钟，未经过 PLL 倍频）
 
 /*------------------------------- RCC 寄存器 -------------------------------*/
 
@@ -155,5 +154,7 @@ typedef struct
 #define NVIC_base (0xE000E100)//NVIC 寄存器组基地址
 #define NVIC_ICPR0 ((volatile unsigned int *)(NVIC_base + 0x180))//中断清除挂起寄存器 0：位 n 写 1 清除 IRQn 的挂起状态
 #define NVIC_ISER0 ((volatile unsigned int *)(NVIC_base))//中断使能寄存器 0：位 n 写 1 使能 IRQn
+#define NVIC_EXTI0 ((volatile unsigned char *)(NVIC_base + 0x306))//EXTI0
+#define NVIC_TIM2 ((volatile unsigned char *)(NVIC_base + 0x31c))//TIM2
 
 #endif /* ALL_H */
